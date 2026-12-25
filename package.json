@@ -1,0 +1,1 @@
+{ "name": "image-compressor", "version": "1.0.0", "private": true, "description": "Browser image compressor and resizer with target size and ZIP export", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }

@@ -98,3 +98,7 @@ footer a{color:var(--blue);font-weight:600}
 .file img{width:5rem;height:5rem;object-fit:cover;border-radius:.4rem;background:rgba(127,127,127,.15)}
 .good{color:#2e8b57;font-weight:700}.bad{color:#c0392b;font-weight:700}
 .compare{position:relative;max-width:100%;overflow:hidden;border-radius:.6rem}.compare img{display:block;max-width:100%}.compare .after{position:absolute;inset:0;overflow:hidden;width:50%;border-right:2px solid #fff}.compare .after img{max-width:none}
+
+/* v3 features */
+.presets{display:flex;flex-wrap:wrap;gap:.4rem}.presets button[aria-pressed=true]{background:#1E9FE6;color:#fff}
+.priv{font-size:.85rem;color:var(--muted)}.priv.warn{color:#b9770e;font-weight:600}

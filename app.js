@@ -5,7 +5,10 @@
   function loadImage(file) { return new Promise(function (res, rej) { var url = URL.createObjectURL(file), img = new Image(); img.onload = function () { res({ img: img, url: url }); }; img.onerror = function () { rej(new Error('Cannot read ' + file.name)); }; img.src = url; }); }
   function encode(canvas, type, q) { return new Promise(function (res) { canvas.toBlob(function (b) { res(b); }, type, q); }); }
   function add(files) {
-    Array.prototype.forEach.call(files, function (f) { if (/^image\//.test(f.type)) items.push({ file: f, out: null }); });
+    Array.prototype.forEach.call(files, function (f) {
+      if (!/^image\//.test(f.type)) return; var it = { file: f, out: null }; items.push(it);
+      if (f.type === 'image/jpeg' && f.arrayBuffer) f.arrayBuffer().then(function (b) { it.exif = C.readExif(b); draw(); }).catch(function () {});
+    });
     draw(); $('run').disabled = !items.length;
   }
   function draw() {
@@ -15,6 +18,8 @@
       var info = el('div'); info.appendChild(el('strong', null, it.file.name)); info.appendChild(el('div', 'note', C.humanSize(it.file.size) + (it.out ? ' → ' + C.humanSize(it.out.blob.size) + ' · ' + it.out.w + '×' + it.out.h : '')));
       if (it.out) { var s = C.savings(it.file.size, it.out.blob.size); info.appendChild(el('div', s > 0 ? 'good' : 'bad', s > 0 ? s + '% smaller' : 'No saving: keep the original')); before += it.file.size; after += it.out.blob.size; }
       if (it.error) info.appendChild(el('div', 'bad', it.error));
+      if (it.exif && it.exif.found) info.appendChild(el('div', it.exif.gps ? 'priv warn' : 'priv', C.privacyNote(it.exif)));
+      if (it.out && it.out.kept) info.appendChild(el('div', 'note', 'Download gives you the original, which is already smaller.'));
       var act = el('div');
       if (it.out) { var d = el('a', null, 'Download'); d.href = it.out.url; d.download = it.out.name; act.appendChild(d); var c = el('button', null, 'Compare'); c.type = 'button'; c.onclick = function () { compare(it); }; act.appendChild(document.createTextNode(' ')); act.appendChild(c); }
       row.appendChild(img); row.appendChild(info); row.appendChild(act); box.appendChild(row);
@@ -36,7 +41,10 @@
       var pick = target && type !== 'image/png' ? C.qualityFor(target, function (qq) { return encode(cv, type, qq).then(function (b) { return b.size; }); }).then(function (r) { return r.q; }) : Promise.resolve(q);
       return pick.then(function (qq) { return encode(cv, type, qq); }).then(function (blob) {
         if (it.out) URL.revokeObjectURL(it.out.url);
-        it.out = { blob: blob, url: URL.createObjectURL(blob), w: size.w, h: size.h, name: C.outName(it.file.name, type), orig: L.url };
+        var idx = items.indexOf(it) + 1, nm = C.rename($('pattern').value, { name: it.file.name, n: idx, total: items.length, w: size.w, h: size.h, type: type, date: new Date().toISOString().slice(0, 10) });
+        var kept = $('keepOrig').checked && C.keepSmaller(it.file.size, it.file.type, blob.size, type) && !size.scaled;
+        if (kept) { blob = it.file; nm = C.rename($('pattern').value, { name: it.file.name, n: idx, total: items.length, w: size.w, h: size.h, type: it.file.type, date: new Date().toISOString().slice(0, 10) }); }
+        it.out = { blob: blob, url: URL.createObjectURL(blob), w: size.w, h: size.h, name: nm, orig: L.url, kept: kept };
       });
     }).catch(function (e) { it.error = e.message; });
   }
@@ -52,6 +60,16 @@
   };
   $('clear').onclick = function () { items = []; $('cmpBox').hidden = true; draw(); $('run').disabled = true; };
   $('q').addEventListener('input', function () { $('qOut').textContent = $('q').value; });
+  Object.keys(C.PRESETS).forEach(function (k) {
+    var p = C.PRESETS[k], b = el('button', null, p.label); b.type = 'button'; b.dataset.k = k;
+    b.onclick = function () { $('type').value = p.type; $('q').value = p.q; $('qOut').textContent = p.q; $('maxW').value = p.maxW; $('maxH').value = p.maxH; $('target').value = p.target || '';
+      Array.prototype.forEach.call($('presets').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
+    $('presets').appendChild(b);
+  });
+  document.addEventListener('paste', function (e) {
+    var fl = []; Array.prototype.forEach.call((e.clipboardData && e.clipboardData.items) || [], function (x) { if (x.kind === 'file') { var f = x.getAsFile(); if (f) fl.push(f); } });
+    if (fl.length) add(fl);
+  });
   $('file').addEventListener('change', function () { add($('file').files); $('file').value = ''; });
   var drop = $('drop');
   ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });

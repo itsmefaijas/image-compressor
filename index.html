@@ -17,6 +17,7 @@
 <main>
 <section class="card">
   <label class="drop" id="drop" tabindex="0">Drop photos here or click to choose<input id="file" type="file" accept="image/*" multiple hidden></label>
+  <div class="row presets" id="presets" aria-label="Presets"></div>
   <div class="row">
     <label class="field">Format<select id="type"><option value="auto">Auto (JPEG, or WebP for transparent PNG)</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG (lossless)</option></select></label>
     <label class="field">Quality <output id="qOut">0.8</output><input id="q" type="range" min="0.3" max="0.95" step="0.05" value="0.8"></label>
@@ -24,6 +25,11 @@
     <label class="field">Max height (px)<input id="maxH" type="number" min="0" value="1920"></label>
     <label class="field">Target size (KB, optional)<input id="target" type="number" min="10" placeholder="e.g. 300"></label>
   </div>
+  <div class="row">
+    <label class="field">File names<input id="pattern" value="{name}-compressed" spellcheck="false"></label>
+    <label class="field"><span><input id="keepOrig" type="checkbox" checked> Keep the original when it is already smaller</span></label>
+  </div>
+  <p class="note">Name pattern: {name} original name, {n} number, {w}×{h} size, {date} today. You can also paste a screenshot with Ctrl+V.</p>
   <div class="row"><button class="primary" id="run" type="button" disabled>Compress</button><button id="zip" type="button" disabled>Download all (ZIP)</button><button id="clear" type="button">Clear</button><span class="note" id="total"></span></div>
 </section>
 <section class="card"><div class="files" id="files"></div></section>

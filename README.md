@@ -12,7 +12,11 @@ Shrink photos for WhatsApp, websites and email right in your browser. Resize, pi
 - Maximum width and height, never enlarging small photos
 - Before/after slider and per-photo savings
 - Download each photo or everything as a ZIP (built-in ZIP writer)
-- Re-encoding through a canvas drops EXIF data such as GPS location
+- Re-encoding through a canvas drops EXIF data such as GPS location, and the page shows what each original carried (place, camera, date) so you know what was removed
+- One-tap presets: WhatsApp, website, email, Instagram, government form (under 100 KB), thumbnail
+- File name patterns such as `{name}-{w}x{h}` or `shop-{n}`
+- Keeps the original when it is already smaller than the result
+- Paste a screenshot with Ctrl+V
 
 ## Run locally
 
